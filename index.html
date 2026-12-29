@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lectura interactiva: Historias, de Heródoto</title>
-    
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    
+
     <!-- Leaflet CSS & JS para el Mapa Interactivo -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-    
+
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Noto+Serif:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-    
+
     <style>
         :root {
             --aegean-dark: #0a0f16;
@@ -39,9 +39,9 @@
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes pulseMarker { 0% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.8); } 70% { box-shadow: 0 0 0 15px rgba(212, 175, 55, 0); } 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0); } }
         @keyframes audioBar { 0% { height: 4px; } 50% { height: 20px; } 100% { height: 4px; } }
-        
+
         .animate-fade { animation: fadeIn 0.8s ease-in forwards; }
-        
+
         .glass-panel {
             background: rgba(10, 15, 22, 0.85);
             border: 1px solid rgba(212, 175, 55, 0.2);
@@ -51,7 +51,7 @@
 
         .parchment-panel {
             background-color: #fcf8f2;
-            color: #1a1a1a; 
+            color: #1a1a1a;
             border-left: 1px solid rgba(0,0,0,0.1);
         }
 
@@ -61,14 +61,14 @@
             transition: all 0.3s ease; position: relative; overflow: hidden;
             border-radius: 6px; cursor: pointer; text-shadow: 0 1px 2px rgba(0,0,0,0.5);
         }
-        .btn-hellenic:hover { 
-            background: rgba(212, 175, 55, 0.15); 
-            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4); 
-            transform: translateY(-2px); color: #fff; border-color: var(--gold-light); 
+        .btn-hellenic:hover {
+            background: rgba(212, 175, 55, 0.15);
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.4);
+            transform: translateY(-2px); color: #fff; border-color: var(--gold-light);
         }
 
         .codex-screen-layout {
-            display: flex; flex-direction: column; width: 100vw; height: 100dvh; 
+            display: flex; flex-direction: column; width: 100vw; height: 100dvh;
             overflow: hidden; background: var(--aegean-dark);
         }
 
@@ -77,22 +77,22 @@
             flex-shrink: 0; padding: 0 10px;
         }
         .tab-btn {
-            padding: 12px 20px; font-family: 'Cinzel Decorative'; font-size: 0.9rem; 
-            color: #888; background: transparent; border: none; border-bottom: 2px solid transparent; 
+            padding: 12px 20px; font-family: 'Cinzel Decorative'; font-size: 0.9rem;
+            color: #888; background: transparent; border: none; border-bottom: 2px solid transparent;
             transition: all 0.3s; cursor: pointer; white-space: nowrap; text-transform: uppercase; letter-spacing: 1px;
         }
         .tab-btn:hover { color: var(--gold-light); background: rgba(212,175,55,0.05); }
         .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); background: rgba(212,175,55,0.1); font-weight: bold; }
 
         .codex-scroll-area { flex: 1; overflow-y: auto; overflow-x: hidden; position: relative; background: #0a0f16; }
-        
+
         .dual-codex { display: flex; flex-direction: column; min-height: 100%; width: 100%; }
         @media (min-width: 1024px) { .dual-codex { flex-direction: row; } }
 
         /* Espaciados corregidos y legibles */
         .codex-pane { padding: 2rem; position: relative; }
         @media (min-width: 768px) { .codex-pane { padding: 3rem 4rem; } }
-        
+
         .pane-greek { background: #0a0f16; color: #e2e8f0; }
         @media (min-width: 1024px) { .pane-greek { border-right: 2px solid var(--gold); } }
 
@@ -128,8 +128,8 @@
 
         /* El tooltip ahora es un modal fijo en el centro, nunca se corta */
         #lexicon-tooltip {
-            position: fixed !important; z-index: 99999; 
-            top: 50% !important; left: 50% !important; 
+            position: fixed !important; z-index: 99999;
+            top: 50% !important; left: 50% !important;
             transform: translate(-50%, -50%) scale(0.95) !important;
             background: rgba(10, 15, 22, 0.98); border: 1px solid var(--gold);
             color: var(--marble); padding: 25px; border-radius: 12px;
@@ -182,6 +182,21 @@
         .premium-tooltip { background: rgba(10, 15, 22, 0.95) !important; border: 1px solid var(--gold) !important; color: var(--gold-light) !important; font-family: 'Cinzel Decorative', serif; border-radius: 4px; padding: 8px 12px; }
         .story-path { stroke: var(--gold); stroke-width: 3; stroke-dasharray: 10, 10; opacity: 0.8; }
     </style>
+    <style>
+        :is(a[href],button,input,textarea,select,summary,[tabindex],[role="button"]):focus-visible {
+            outline: 3px solid #0e7490 !important;
+            outline-offset: 3px;
+            box-shadow: 0 0 0 3px #fff !important;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
 </head>
 <body>
 
@@ -223,7 +238,7 @@
     </div>
 
     <div id="screen-codex" class="fixed inset-0 z-40 bg-black hidden opacity-0 transition-opacity duration-500 codex-screen-layout">
-        
+
         <!-- Header Superior -->
         <div class="top-header p-4 border-b border-gray-800 glass-panel flex flex-col md:flex-row items-center justify-between z-20 shrink-0 gap-3">
             <h2 id="codex-title" class="font-title text-2xl text-[var(--gold-light)] tracking-wider text-center m-0">Título</h2>
@@ -256,7 +271,7 @@
         <!-- Área de Lectura -->
         <div class="codex-scroll-area custom-scrollbar relative">
             <div id="dual-codex-container" class="dual-codex zen-layout-dual">
-                
+
                 <div id="pane-greek" class="codex-pane pane-greek">
                     <h3 class="font-title text-gray-500 text-center text-xl md:text-2xl mb-6 border-b border-gray-800 pb-4 tracking-widest">ΕΛΛΗΝΙΚΟΝ ΠΡΩΤΟΤΥΠΟΝ</h3>
                     <div id="text-greek" class="font-greek text-lg md:text-xl text-justify leading-relaxed pb-8"></div>
@@ -265,7 +280,7 @@
                 <div id="pane-spanish" class="codex-pane pane-spanish parchment-panel">
                     <h3 class="font-title text-gray-400 text-center text-xl md:text-2xl mb-6 border-b border-gray-300 pb-4 tracking-widest font-bold">VERSIÓN CASTELLANA</h3>
                     <div id="text-spanish" class="text-font text-lg md:text-xl text-justify leading-relaxed pb-8 font-medium"></div>
-                    
+
                     <div class="mt-8 pt-6 border-t border-gray-300 text-center">
                         <button onclick="if(window.Game) window.Game.setZenLayout('puzzle');" class="btn-hellenic px-6 py-3 text-sm md:text-base bg-[var(--aegean-blue)] border-[var(--aegean-blue)] text-white hover:border-[var(--gold)]">
                             Enfrentar el Acertijo Final ➔
@@ -275,13 +290,13 @@
 
                 <div id="puzzle-drawer" class="hidden w-full p-6 text-center">
                     <div class="max-w-2xl mx-auto flex flex-col justify-center bg-black/60 p-8 md:p-12 rounded-xl border border-[var(--gold)] shadow-[0_0_30px_rgba(0,0,0,0.8)] relative">
-                        
+
                         <!-- Botón crucial para salir del acertijo -->
                         <button onclick="if(window.Game) window.Game.setZenLayout('dual');" class="absolute top-4 right-4 text-gray-500 hover:text-white font-bold text-xl px-2">✕</button>
 
                         <h3 class="font-title text-[var(--gold-light)] text-2xl md:text-3xl mb-6">El Acertijo de las Moiras</h3>
                         <p id="puzzle-desc" class="text-font text-lg text-gray-200 mb-8 leading-relaxed">...</p>
-                        
+
                         <div class="flex flex-col sm:flex-row justify-center items-center gap-4">
                             <input type="text" id="puzzle-input" class="oracle-input sm:w-2/3" placeholder="Tu ofrenda..." autocomplete="off">
                             <button id="btn-check-puzzle" onclick="if(window.Puzzle) window.Puzzle.check();" class="btn-hellenic px-6 py-3 w-full sm:w-auto bg-[var(--gold)] text-black font-bold">
@@ -293,7 +308,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div id="audio-player" class="audio-player-bar">
             <div class="flex items-center gap-3">
                 <span class="font-title text-[var(--gold)] text-sm uppercase tracking-widest hidden md:inline">Aedo de Halicarnaso</span>
@@ -301,7 +316,7 @@
                     <div class="visualizer-bar"></div><div class="visualizer-bar"></div><div class="visualizer-bar"></div><div class="visualizer-bar"></div><div class="visualizer-bar"></div>
                 </div>
             </div>
-            
+
             <div class="flex items-center gap-4">
                 <button id="btn-tts-lang" class="text-xs border border-gray-600 rounded px-3 py-1 text-gray-300 hover:text-white w-20 text-center bg-black/30">
                     🇪🇸 ESP
@@ -318,7 +333,7 @@
 
     <div id="lexicon-tooltip">
         <button onclick="document.getElementById('lexicon-tooltip').classList.remove('visible');" class="absolute top-4 right-4 text-xl text-gray-500 hover:text-white">✕</button>
-        
+
         <div class="flex flex-col items-start mb-4 pr-6">
             <h4 id="lexicon-greek" class="font-greek text-3xl text-[var(--gold)] m-0">Λέξις</h4>
             <span id="lexicon-morph" class="morph-tag mt-2">Análisis</span>
@@ -541,19 +556,19 @@
         const parseGreekText = (html) => {
             const tempDiv = document.createElement('div');
             tempDiv.innerHTML = html;
-            
+
             const walk = (node) => {
-                if (node.nodeType === 3) { 
+                if (node.nodeType === 3) {
                     const text = node.nodeValue;
                     const parts = text.split(/([\s,.;:·!?«»"()]+)/);
                     const frag = document.createDocumentFragment();
-                    
+
                     parts.forEach(w => {
                         if (w.trim().length > 0 && !/^[\s,.;:·!?«»"()]+$/.test(w)) {
                             const span = document.createElement('span');
                             span.className = 'word-interactive';
                             span.textContent = w;
-                            
+
                             const cleanW = w.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/ς/g, 'σ');
                             if (GREEK_LEXICON[cleanW]) {
                                 span.classList.add('glossary-word');
@@ -571,7 +586,7 @@
                     Array.from(node.childNodes).forEach(walk);
                 }
             };
-            
+
             Array.from(tempDiv.childNodes).forEach(walk);
             return tempDiv;
         };
@@ -594,15 +609,15 @@
                 const spanishDesc = document.getElementById('lexicon-spanish');
                 const link = document.getElementById('lexicon-link');
                 const lemmaCont = document.getElementById('lexicon-lemma');
-                
+
                 const wordText = target.textContent;
                 const cleanWord = target.dataset.clean;
-                
+
                 greekTitle.textContent = wordText;
-                
+
                 const logeionUrl = `https://logeion.uchicago.edu/${encodeURIComponent(cleanWord)}`;
                 link.href = `https://translate.google.com/translate?hl=es&sl=en&tl=es&u=${encodeURIComponent(logeionUrl)}`;
-                
+
                 if (target.classList.contains('glossary-word')) {
                     spanishDesc.textContent = target.dataset.trans;
                     morphTag.textContent = "Análisis Léxico";
@@ -616,7 +631,7 @@
                     lemmaCont.style.display = 'none';
                     spanishDesc.style.color = "white";
                 }
-                
+
                 tooltip.classList.add('visible');
             },
             hide() {
@@ -631,7 +646,8 @@
                 const modal = document.getElementById('oracle-modal');
                 const content = document.getElementById('oracle-content');
                 const story = State.currentStory;
-                
+                if (!story) return;
+
                 content.innerHTML = '<span class="animate-pulse text-[var(--gold)]">Invocando el saber del éter...</span>';
                 modal.classList.add('visible');
 
@@ -639,15 +655,19 @@
                     const url = `https://es.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=true&explaintext=true&titles=${encodeURIComponent(story.wiki)}&format=json&origin=*`;
                     const res = await fetch(url);
                     const data = await res.json();
+                    if (story !== State.currentStory) return;
                     const pages = data.query.pages;
                     const pageId = Object.keys(pages)[0];
-                    
+
                     if (pageId !== "-1" && pages[pageId].extract) {
-                        content.innerHTML = `<strong class="text-xl font-title text-[var(--gold-light)] block mb-4 border-b border-gray-800 pb-2">${pages[pageId].title}</strong>${pages[pageId].extract} <br><br><span class="text-xs text-gray-500 mt-4 block">Fuente extraída en vivo: API de Wikipedia</span>`;
+                        content.innerHTML = `<strong class="text-xl font-title text-[var(--gold-light)] block mb-4 border-b border-gray-800 pb-2"></strong><span></span> <br><br><span class="text-xs text-gray-500 mt-4 block">Fuente extraída en vivo: API de Wikipedia</span>`;
+                        content.firstElementChild.textContent = pages[pageId].title;
+                        content.children[1].textContent = pages[pageId].extract;
                     } else {
                         content.innerHTML = "Los oráculos guardan silencio. No hay pergaminos en la biblioteca sobre este tema.";
                     }
                 } catch(e) {
+                    if (story !== State.currentStory) return;
                     content.innerHTML = "El éter está perturbado. Error de conexión con el Oráculo.";
                 }
             },
@@ -676,19 +696,19 @@
                     const dur = 3.5;
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
-                    
+
                     osc.type = 'triangle';
                     osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-                    
+
                     gain.gain.setValueAtTime(0, this.ctx.currentTime);
                     gain.gain.linearRampToValueAtTime(vol, this.ctx.currentTime + 0.015);
                     gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + dur);
-                    
+
                     const filter = this.ctx.createBiquadFilter();
                     filter.type = "lowpass";
                     filter.frequency.setValueAtTime(3000, this.ctx.currentTime);
                     filter.frequency.exponentialRampToValueAtTime(100, this.ctx.currentTime + dur);
-                    
+
                     osc.connect(filter); filter.connect(gain); gain.connect(this.ctx.destination);
                     osc.start(); osc.stop(this.ctx.currentTime + dur);
                 } catch(e){}
@@ -699,11 +719,11 @@
                     this.droneOsc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
                     this.droneOsc.type = 'sine';
-                    this.droneOsc.frequency.setValueAtTime(55, this.ctx.currentTime); 
-                    
+                    this.droneOsc.frequency.setValueAtTime(55, this.ctx.currentTime);
+
                     gain.gain.setValueAtTime(0, this.ctx.currentTime);
                     gain.gain.linearRampToValueAtTime(0.1, this.ctx.currentTime + 3);
-                    
+
                     this.droneOsc.connect(gain); gain.connect(this.ctx.destination);
                     this.droneOsc.start();
                 }catch(e){}
@@ -714,8 +734,8 @@
                     this.droneOsc = null;
                 }
             },
-            click() { this.playLyre(440, 0.3); }, 
-            hover() { this.playLyre(587.33, 0.08); }, 
+            click() { this.playLyre(440, 0.3); },
+            hover() { this.playLyre(587.33, 0.08); },
             success() { this.playLyre(440, 0.4); setTimeout(() => this.playLyre(554.37, 0.4), 150); setTimeout(() => this.playLyre(659.25, 0.6), 300); },
             error() { this.playLyre(150, 0.5); setTimeout(()=>this.playLyre(140, 0.5), 150); }
         };
@@ -726,13 +746,13 @@
                 try {
                     if (typeof L === 'undefined') return;
                     if (this.map) return;
-                    
+
                     this.map = L.map('map-container', { zoomControl: false, attributionControl: false }).setView([38.5, 25.5], 6);
-                    
+
                     this.satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
                         maxZoom: 9, minZoom: 5, opacity: 0.6
                     });
-                    
+
                     this.antiqueLayer = L.tileLayer('https://stamen-tiles-{s}.a.ssl.fastly.net/watercolor/{z}/{x}/{y}.jpg', {
                         maxZoom: 9, minZoom: 5, opacity: 0.5
                     });
@@ -742,7 +762,7 @@
                     }).addTo(this.map);
 
                     this.satelliteLayer.addTo(this.map);
-                    
+
                     this.renderMarkers();
                     this.initDust();
                 } catch(e) {}
@@ -763,18 +783,19 @@
                 HERODOTUS_DB.forEach(story => {
                     const isCompleted = State.relics.includes(story.id);
                     const markerHtml = `<div class="custom-marker ${isCompleted ? 'completed' : ''}"></div>`;
-                    
+
                     const icon = L.divIcon({ className: 'clear-marker', html: markerHtml, iconSize: [28, 28], iconAnchor: [14, 14] });
                     const marker = L.marker([story.lat, story.lng], { icon: icon }).addTo(this.map);
-                    
+
                     marker.bindTooltip(story.title, {
                         permanent: false, direction: 'top', className: 'premium-tooltip', offset: [0, -15]
                     });
 
-                    marker.on('click', () => { 
+                    marker.on('click', () => {
                         if(window.AudioFX) window.AudioFX.click();
                         this.map.flyTo([story.lat, story.lng], 8, { duration: 1.5, easeLinearity: 0.25 });
-                        setTimeout(() => Codex.open(story.id), 1500);
+                        clearTimeout(this.openTimer);
+                    this.openTimer = setTimeout(() => Codex.open(story.id), 1500);
                     });
                     this.markers[story.id] = marker;
                 });
@@ -818,7 +839,7 @@
                 if(!this.dustCtx || !canvas) return;
                 this.dustCtx.clearRect(0, 0, canvas.width, canvas.height);
                 this.dustCtx.fillStyle = "rgba(212, 175, 55, 0.4)";
-                
+
                 this.dustParticles.forEach(p => {
                     p.x += p.vx; p.y += p.vy;
                     if(p.x < 0 || p.x > canvas.width) p.vx *= -1;
@@ -847,9 +868,9 @@
                 this.currentLang = this.currentLang === 'es' ? 'gr' : 'es';
                 const btn = document.getElementById('btn-tts-lang');
                 btn.innerHTML = this.currentLang === 'es' ? '🇪🇸 ESP' : '🏛️ GR';
-                if(this.isPlaying) {
-                    this.stop(); setTimeout(() => this.play(), 200);
-                }
+                const restart = this.isPlaying;
+                this.stop();
+                if (restart) this.play();
             },
             togglePlay() {
                 if(window.AudioFX) window.AudioFX.click();
@@ -867,17 +888,17 @@
             },
             play() {
                 if(!State.currentStory || !window.speechSynthesis) return;
-                
+
                 if(window.speechSynthesis.paused) {
                     window.speechSynthesis.resume();
                     this.setPlayingState(true);
                     return;
                 }
 
-                window.speechSynthesis.cancel(); 
-                
+                window.speechSynthesis.cancel();
+
                 let textToRead = "";
-                
+
                 if(this.currentLang === 'es') {
                     textToRead = State.currentStory.spanish.replace(/<[^>]*>?/gm, '');
                 } else {
@@ -888,8 +909,8 @@
                         textToRead = this.phoneticGreek(cleanHTML);
                     }
                 }
-                
-                this.chunks = textToRead.match(/[^.!?;\n]+[.!?;\n]+/g) || [textToRead];
+
+                this.chunks = textToRead.match(/[^.!?;\n]+[.!?;\n]*/g) || [textToRead];
                 this.currentChunk = 0;
                 this.speakNextChunk();
             },
@@ -900,18 +921,22 @@
                 }
                 let chunk = this.chunks[this.currentChunk];
                 let utterance = new SpeechSynthesisUtterance(chunk);
-                
-                utterance.lang = (this.currentLang === 'es') ? 'es-ES' : (this.hasGreekVoice ? 'el-GR' : 'es-ES'); 
-                utterance.pitch = 0.75; utterance.rate = 0.85; 
-                
-                utterance.onend = () => { this.currentChunk++; this.speakNextChunk(); };
-                utterance.onerror = (e) => { this.setPlayingState(false); };
-                
+
+                utterance.lang = (this.currentLang === 'es') ? 'es-ES' : (this.hasGreekVoice ? 'el-GR' : 'es-ES');
+                utterance.pitch = 0.75; utterance.rate = 0.85;
+
+                this.utterance = utterance;
+                utterance.onend = () => {
+                    if (this.utterance !== utterance) return;
+                    this.utterance = null;
+                    this.currentChunk++; this.speakNextChunk(); };
+                utterance.onerror = () => { if (this.utterance === utterance) this.setPlayingState(false); };
+
                 window.speechSynthesis.speak(utterance);
                 this.setPlayingState(true);
             },
             pause() { if(window.speechSynthesis) { window.speechSynthesis.pause(); this.setPlayingState(false); } },
-            stop() { if(window.speechSynthesis) { window.speechSynthesis.cancel(); this.setPlayingState(false); } },
+            stop() { this.utterance = null; if(window.speechSynthesis) { window.speechSynthesis.cancel(); window.speechSynthesis.resume(); this.setPlayingState(false); } },
             setPlayingState(isPlaying) {
                 this.isPlaying = isPlaying;
                 const vis = document.getElementById('visualizer');
@@ -940,22 +965,22 @@
                 State.currentStory = story;
 
                 document.getElementById('codex-title').innerText = story.title;
-                
+
                 const greekContainer = document.getElementById('text-greek');
-                greekContainer.innerHTML = ''; 
+                greekContainer.innerHTML = '';
                 const interactiveGreekNodes = parseGreekText(`<p class="drop-cap-greek">${story.greek.charAt(0)}</p><p>${story.greek.substring(1)}</p>`);
                 greekContainer.appendChild(interactiveGreekNodes);
-                
+
                 document.getElementById('text-spanish').innerHTML = `<p class="drop-cap-spanish">${story.spanish.charAt(0)}</p><p>${story.spanish.substring(1)}</p>`;
-                
+
                 document.getElementById('puzzle-desc').innerText = story.puzzle;
                 document.getElementById('puzzle-input').value = "";
                 document.getElementById('puzzle-feedback').innerText = "";
-                
+
                 if(window.Game) window.Game.setZenLayout('dual');
-                
+
                 document.getElementById('screen-map').classList.add('hidden', 'opacity-0');
-                
+
                 const screenCodex = document.getElementById('screen-codex');
                 screenCodex.classList.remove('hidden');
                 setTimeout(() => screenCodex.classList.remove('opacity-0'), 50);
@@ -968,21 +993,26 @@
         const Puzzle = {
             check() {
                 const story = State.currentStory;
+                if (!story) return;
                 const input = document.getElementById('puzzle-input').value.trim().toLowerCase();
                 const normalize = (str) => str.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
-                if (normalize(input).includes(normalize(story.pass))) {
+                if (this.closeTimer) return;
+                const words = normalize(input).split(/[^a-z]+/);
+                const answers = [story.pass];
+                if (story.id === 'termopilas') answers.push('espartanos');
+                if (words.some(word => answers.includes(word))) {
                     if(window.AudioFX) window.AudioFX.success();
                     if(!State.relics.includes(story.id)) {
                         State.relics.push(story.id);
                         document.getElementById('relic-count').innerText = State.relics.length;
                     }
-                    
+
                     const fb = document.getElementById('puzzle-feedback');
                     fb.innerText = "¡SABIDURÍA REVELADA!";
                     fb.style.color = "var(--gold-light)";
-                    
-                    setTimeout(() => { if(window.Game) Game.closeCodex(); }, 2000);
+
+                    this.closeTimer = setTimeout(() => Game.closeCodex(), 2000);
                 } else {
                     if(window.AudioFX) window.AudioFX.error();
                     const fb = document.getElementById('puzzle-feedback');
@@ -996,47 +1026,51 @@
             isImmersive: false,
             initMap() {
                 try { if(window.AudioFX) { window.AudioFX.init(); window.AudioFX.success(); } } catch(e) {}
-                
+
                 const intro = document.getElementById('screen-intro');
                 if(intro) intro.classList.add('opacity-0');
-                
+
                 setTimeout(() => {
                     if(intro) intro.style.display = 'none';
                     const mapScreen = document.getElementById('screen-map');
-                    if(mapScreen) mapScreen.classList.remove('hidden'); 
-                    
+                    if(mapScreen) mapScreen.classList.remove('hidden');
+
                     try { if(window.MapEngine) window.MapEngine.init(); } catch(e) {}
                     if(window.TTS) window.TTS.init();
                     if(window.Lexicon) window.Lexicon.init();
-                    
+
                     setTimeout(() => {
                         if(mapScreen) mapScreen.classList.remove('opacity-0');
-                        if(window.MapEngine && window.MapEngine.map) window.MapEngine.map.invalidateSize(); 
+                        if(window.MapEngine && window.MapEngine.map) window.MapEngine.map.invalidateSize();
                     }, 100);
                 }, 1000);
             },
             closeCodex() {
+                if (!State.currentStory) return;
+                clearTimeout(Puzzle.closeTimer);
+                Puzzle.closeTimer = null;
+                State.currentStory = null;
                 if(window.AudioFX) window.AudioFX.click();
                 if(window.TTS) window.TTS.showPlayer(false);
-                if(window.Oracle) window.Oracle.close(); 
+                if(window.Oracle) window.Oracle.close();
                 if(window.Lexicon) window.Lexicon.hide();
-                if(this.isImmersive) this.toggleImmersive(); 
+                if(this.isImmersive) this.toggleImmersive();
 
                 const screenCodex = document.getElementById('screen-codex');
                 if(screenCodex) screenCodex.classList.add('opacity-0');
-                
+
                 setTimeout(() => {
                     if(screenCodex) screenCodex.classList.add('hidden');
                     const screenMap = document.getElementById('screen-map');
                     if(screenMap) screenMap.classList.remove('hidden');
-                    
+
                     if(window.MapEngine && window.MapEngine.map) {
                         window.MapEngine.map.flyTo([38.5, 25.5], 6, { duration: 1.5 });
                         window.MapEngine.updateMarkers();
                     }
-                    
+
                     setTimeout(() => { if(screenMap) screenMap.classList.remove('opacity-0'); }, 50);
-                    
+
                     if(State.relics.length === HERODOTUS_DB.length) setTimeout(() => this.triggerVictory(), 2500);
                 }, 500);
             },
@@ -1044,7 +1078,7 @@
                 if(window.AudioFX) window.AudioFX.click();
                 this.isImmersive = !this.isImmersive;
                 const codex = document.getElementById('screen-codex');
-                
+
                 if(this.isImmersive) {
                     if(codex) codex.classList.add('immersive-mode');
                     if(window.AudioFX) window.AudioFX.playDrone();
@@ -1057,7 +1091,7 @@
                 if(window.AudioFX) window.AudioFX.hover();
                 const container = document.getElementById('dual-codex-container');
                 if(container) container.className = `dual-codex zen-layout-${layout}`;
-                
+
                 document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
                 const activeBtn = document.getElementById(`zen-btn-${layout}`);
                 if(activeBtn) activeBtn.classList.add('active');
@@ -1096,7 +1130,7 @@
             document.getElementById('btn-restart')?.addEventListener('click', () => location.reload());
 
             document.addEventListener('keydown', (e) => {
-                if(e.key === 'Enter') {
+                if(e.key === 'Enter' && e.target.id === 'puzzle-input' && !e.isComposing && !e.repeat) {
                     const drawer = document.getElementById('puzzle-drawer');
                     if(drawer && window.getComputedStyle(drawer).display !== 'none') Puzzle.check();
                 }
